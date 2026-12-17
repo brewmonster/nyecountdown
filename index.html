@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year's Eve countdown</title>
+<meta name="claude:search" content="A full-screen New Year's Eve countdown clock showing days, hours, minutes and seconds to midnight on a dark charcoal background with yellow accents and The Oakleigh logo above it. The last three seconds fade into the dark, then a 3D year crashes down exactly at midnight before Happy New Year and fireworks. Every few minutes a fact pops up timed to the time remaining, such as the marathon world record appearing at 2:00:35 to go. Moving the mouse reveals a settings sidebar to change the target date, turn facts off and preview the final seconds and fireworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Monoton&family=Abril+Fatface&family=Pacifico&family=Press+Start+2P&family=Shrikhand&family=Rye&family=UnifrakturMaguntia&family=Major+Mono+Display&family=Bungee&text=0123456789&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f1f1d;--deep:#141413;--ink:#f3f1ea;--dim:#aaa69a;--sup:#ffd43b;--acc:#ffc61a;--line:#38362e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+body.idle{cursor:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+
+#ghost{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:900 min(62vw,95vh)/.8 "Big Shoulders Display",sans-serif;color:transparent;-webkit-text-stroke:2px #34322a;letter-spacing:-.02em;user-select:none}
+main{position:relative;height:100%;display:grid;place-items:center;text-align:center;padding:24px 16px 160px}
+#to{margin:clamp(14px,2.5vh,28px) 0 0;font-size:clamp(15px,2vw,19px);color:var(--dim)}
+#to b{color:var(--sup);font-weight:600}
+#clock{display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,1.6vw,24px);font-family:"Big Shoulders Display",sans-serif}
+.u{display:flex;flex-direction:column;align-items:center}
+.n{font-weight:800;font-size:clamp(64px,15vw,230px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.l{font:500 clamp(13px,1.4vw,17px) "Instrument Sans",sans-serif;color:var(--dim);margin-top:6px}
+.sep{font-weight:500;font-size:clamp(48px,11vw,170px);line-height:1.05;color:var(--acc)}
+#clock.zeroday .u.d,#clock.zeroday .sep.d{display:none}
+#big{display:none;font:400 calc(clamp(160px,45vh,520px) * var(--k,1))/1.15 "Big Shoulders Display",sans-serif;color:var(--sup);white-space:nowrap}
+body.finale #clock,body.finale #to{display:none}
+body.finale #big,body.dropping #big{display:grid;place-items:center;height:calc(clamp(160px,45vh,520px) * 1.15)}
+body.finale #big.tick{animation:pop .9s ease-out}
+/* flip clock style for the final 10 seconds */
+.flip{display:flex;gap:clamp(8px,1.5vw,18px);--H:clamp(150px,min(44vh,68vw),440px);font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:calc(var(--H) * .8);line-height:1;opacity:var(--fo,1);transition:opacity 1s linear}
+.fc{position:relative;width:calc(var(--H) * .62);height:var(--H);perspective:calc(var(--H) * 4);border-radius:calc(var(--H) * .07);box-shadow:0 24px 50px #0008}
+.fc::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#121211;z-index:3}
+.h{position:absolute;left:0;right:0;height:50%;overflow:hidden;color:var(--sup);backface-visibility:hidden}
+.h.ft{top:0;border-radius:calc(var(--H) * .07) calc(var(--H) * .07) 0 0;background:linear-gradient(#383732,#2c2b27);transform-origin:50% 100%}
+.h.fb{bottom:0;border-radius:0 0 calc(var(--H) * .07) calc(var(--H) * .07);background:linear-gradient(#262521,#302f2a);transform-origin:50% 0}
+.h span{position:absolute;left:0;right:0;top:0;height:var(--H);line-height:var(--H);text-align:center}
+.h.fb span{top:-100%}
+.f1{z-index:2;animation:f1 .3s ease-in forwards}
+.f2{z-index:2;animation:f2 .3s .3s ease-out both}
+@keyframes f1{to{transform:rotateX(-90deg);filter:brightness(.55)}}
+@keyframes f2{from{transform:rotateX(90deg);filter:brightness(1.5)}to{transform:none}}
+/* last 3 seconds: each number shows dimmer than the last and fades away while the room goes dark */
+body.finale #big.tick.hush,body.dropping #big.tick.hush{animation:hush 1s cubic-bezier(.4,0,.7,1) forwards}
+@keyframes hush{0%{opacity:var(--o);transform:scale(1.04)}100%{opacity:0;transform:scale(.86)}}
+#logo,#ghost{transition:opacity 2.5s}
+body.hush #logo{opacity:.12}body.hush #ghost{opacity:.15}
+body.dropping #clock,body.dropping #to,body.dropping #hny{display:none}
+@keyframes pop{0%{transform:scale(1.18);opacity:.4}30%{opacity:1}100%{transform:scale(1)}}
+#hny{display:none}
+body.done #clock,body.done #to,body.done #big{display:none}
+body.done #hny{display:block}
+#logo{display:block;width:clamp(96px,11vw,150px);height:auto;margin:0 auto clamp(18px,3vh,34px)}
+#hny h1{margin:0;font:900 clamp(64px,13vw,200px)/.9 "Big Shoulders Display",sans-serif;color:var(--sup)}
+#hny p{margin:10px 0 0;font-size:clamp(18px,2.4vw,26px)}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* fact card */
+#fact{position:fixed;left:50%;bottom:clamp(20px,5vh,56px);width:min(620px,calc(100% - 32px));transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .35s,visibility 0s .5s;background:var(--sup);color:var(--deep);border-radius:18px;padding:18px 56px 20px 22px;text-align:left;overflow:hidden;box-shadow:0 18px 50px #0008}
+#fact.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .35s}
+#ftag{display:inline-block;background:var(--deep);color:var(--sup);border-radius:99px;padding:2px 12px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+#fh{margin:10px 0 2px;font:800 clamp(22px,3vw,30px)/1.1 "Big Shoulders Display",sans-serif}
+#fx{margin:0;font-size:16px;color:#4a3f12}
+#fx:empty{display:none}
+#fclose{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:24px;line-height:1;color:var(--deep)}
+#fclose:hover{background:#0001}
+#fbar{position:absolute;left:0;bottom:0;height:4px;background:var(--deep);width:100%;transform-origin:left}
+
+/* sidebar */
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:14px;color:var(--dim);transition:opacity .6s;white-space:nowrap}
+body.idle #hint,body.side #hint{opacity:0}
+#gear{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--deep);display:grid;place-items:center;transition:opacity .4s}
+body.idle #gear{opacity:0;pointer-events:none}
+body.side #gear{opacity:0;pointer-events:none}
+#side{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--deep);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s ease;overflow-y:auto;padding:20px 22px 40px;z-index:5}
+body.side #side{transform:none}
+#side h2{margin:0;font:800 30px/1.05 "Big Shoulders Display",sans-serif;color:var(--sup)}
+#side .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#side .top button{width:44px;height:44px;border:0;background:none;font-size:26px;border-radius:50%}
+#side .top button:hover{background:#ffffff12}
+#side section{border-top:1px solid var(--line);padding:16px 0 6px}
+#side h3{margin:0 0 10px;font:800 20px/1.1 "Big Shoulders Display",sans-serif;letter-spacing:.01em}
+label.f{display:block;margin-bottom:12px;font-size:14px;color:var(--dim)}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 12px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px;cursor:pointer}
+.sw input{appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.sw input:checked{background:var(--acc)}
+.sw input:checked::after{background:var(--deep)}
+.sw input:checked::after{transform:translateX(20px)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.b{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.b:hover{border-color:var(--dim)}
+.b.p{background:var(--acc);border-color:var(--acc);color:var(--deep);font-weight:600}
+.note{font-size:13px;color:var(--dim);margin:0 0 10px}
+#next{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
+#next li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff0d}
+#next li span:first-child{flex:none;width:96px;white-space:nowrap;color:var(--sup);font-variant-numeric:tabular-nums}
+#next li span:last-child{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chip{position:fixed;top:14px;left:14px;display:none;align-items:center;gap:10px;background:var(--acc);color:var(--deep);border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;font-weight:600;z-index:4}
+#chip.on{display:flex}
+#chip button{border:0;background:var(--deep);color:var(--sup)!important;color:var(--deep);border-radius:99px;padding:6px 12px;font-weight:600;min-height:36px}
+@media(max-width:600px){main{padding-bottom:200px}.sep{display:none}#clock{gap:14px}}
+/* 3D year drop between the countdown and Happy New Year */
+#drop{position:fixed;inset:0;display:none;place-items:center;perspective:1100px;pointer-events:none;z-index:3;overflow:hidden}
+body.dropping #drop{display:grid}
+body.impact main{opacity:0}
+#dw{display:flex;transform-style:preserve-3d;font:900 clamp(120px,30vw,420px)/1 "Big Shoulders Display",sans-serif}
+.dg{position:relative;display:block;transform-style:preserve-3d;transform-origin:50% 100%;animation:fall 2.4s both}
+.ly{display:block;transform:translateZ(calc(var(--k) * -.012em));color:color-mix(in srgb,#ffb400,#2e2100 calc(var(--k) * 6%))}
+.ly+.ly{position:absolute;inset:0}
+.ly:first-child{background:linear-gradient(#fff6c2,#ffd43b 42%,#f2a900);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes fall{
+  0%{transform:translateY(-140vh) rotateX(85deg) rotateZ(calc(var(--s) * 35deg)) scale(1.6);animation-timing-function:cubic-bezier(.55,0,.95,.45)}
+  41.7%{transform:translateY(0) scale(1.14,.62);animation-timing-function:ease-out}
+  58%{transform:translateY(-24%) rotateZ(calc(var(--s) * -7deg)) scale(.9,1.14);animation-timing-function:ease-in}
+  74%{transform:translateY(0) scale(1.08,.86);animation-timing-function:ease-out}
+  87%{transform:translateY(-5%) scale(.98,1.04)}
+  100%{transform:none}}
+#dw.out{animation:fly .75s cubic-bezier(.6,-.3,.9,.4) forwards}
+@keyframes fly{40%{transform:translateZ(-160px)}100%{transform:translateZ(1000px);opacity:0}}
+#drop.shake{animation:shake .4s linear}
+@keyframes shake{20%{transform:translate(-14px,10px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-8px,6px)}80%{transform:translate(5px,-3px)}}
+#ring{position:fixed;width:40px;height:12px;margin:-6px 0 0 -20px;border:4px solid var(--sup);border-radius:50%;opacity:0}
+#ring.go{animation:ring .9s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(40)}}
+#flash{position:fixed;inset:0;background:var(--sup);opacity:0;pointer-events:none;z-index:4}
+#flash.go{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+body.done #hny{animation:hnyIn .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes hnyIn{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="ghost" aria-hidden="true">2027</div>
+<canvas id="fw" aria-hidden="true"></canvas>
+<div id="drop" aria-hidden="true"></div>
+<div id="ring" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<main>
+  <div>
+    <img id="logo" src="logo.png" alt="The Oakleigh">
+    <div id="clock" aria-live="off">
+      <div class="u d"><span class="n" id="d">00</span><span class="l">days</span></div>
+      <span class="sep d">:</span>
+      <div class="u"><span class="n" id="h">00</span><span class="l">hours</span></div>
+      <span class="sep">:</span>
+      <div class="u"><span class="n" id="m">00</span><span class="l">minutes</span></div>
+      <span class="sep">:</span>
+      <div class="u"><span class="n" id="s">00</span><span class="l">seconds</span></div>
+    </div>
+    <p id="to">until <b id="when">1 January 2027</b></p>
+    <div id="big" aria-live="polite">10</div>
+    <div id="hny"><h1>Happy New Year</h1><p id="hnyy">Welcome to 2027</p></div>
+  </div>
+</main>
+
+<div id="fact" role="status" aria-live="polite">
+  <span id="ftag">2:00:35 to go</span>
+  <h2 id="fh"></h2>
+  <p id="fx"></p>
+  <button id="fclose" aria-label="Dismiss fact">×</button>
+  <div id="fbar"></div>
+</div>
+
+<div id="chip"><span id="chipt">Preview</span><button id="chipx">Exit preview</button></div>
+<p id="hint">Move the mouse for settings · S settings · F full screen</p>
+<button id="gear" aria-label="Open settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+
+<aside id="side" aria-label="Settings">
+  <div class="top"><h2>Settings</h2><button id="sclose" aria-label="Close settings">×</button></div>
+
+  <section>
+    <h3>Countdown to</h3>
+    <label class="f">Date and time (your local time)<input type="datetime-local" id="dt" step="1"></label>
+    <label class="f">Unix timestamp (seconds)<input type="number" id="ts" inputmode="numeric"></label>
+    <div class="btns">
+      <button class="b" id="localMid">Midnight 1 Jan, my time zone</button>
+      <button class="b" id="defTs">Default target</button>
+    </div>
+    <label class="f">Big background text<input id="label" placeholder="Year, worked out from the date"></label>
+  </section>
+
+  <section>
+    <h3>Facts</h3>
+    <label class="sw">Show timed facts<input type="checkbox" id="facts"></label>
+    <div class="row">
+      <label class="f">Min gap (minutes)<input type="number" id="min" min="1" max="60"></label>
+      <label class="f">Max gap (minutes)<input type="number" id="max" min="1" max="120"></label>
+    </div>
+    <label class="f">Keep each fact on screen
+      <select id="hold"><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="40">40 seconds</option><option value="0">Until dismissed</option></select>
+    </label>
+    <label class="sw">Chime when a fact appears<input type="checkbox" id="sound"></label>
+    <p class="note" id="nextIn">Next fact in —</p>
+    <ul id="next"></ul>
+    <div class="btns">
+      <button class="b" id="factNow">Show a fact now</button>
+      <button class="b" id="reshuffle">Reshuffle schedule</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Midnight</h3>
+    <label class="sw">Big final 10 seconds<input type="checkbox" id="finale"></label>
+    <label class="sw">Flip clock style for the final 10<input type="checkbox" id="flip"></label>
+    <label class="sw">Hide the last 2 numbers completely<input type="checkbox" id="blind"></label>
+    <label class="sw">3D year drop at midnight<input type="checkbox" id="dropOn"></label>
+    <label class="sw">Fireworks at midnight<input type="checkbox" id="fwOn"></label>
+    <label class="sw">Hide the cursor when idle<input type="checkbox" id="hideCur"></label>
+  </section>
+
+  <section>
+    <h3>Try it out</h3>
+    <p class="note">Previews run against a temporary target and leave your settings alone.</p>
+    <div class="btns">
+      <button class="b p" id="pvEnd">Preview the last 15 seconds</button>
+      <button class="b" id="pvFact">Preview a random fact</button>
+      <button class="b" id="fs">Full screen</button>
+    </div>
+  </section>
+</aside>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- facts ---------- */
+// Fact data lives in facts.json (timed: t = seconds left when shown; general: filler facts).
+let TIMED = [], GENERAL = [];
+
+/* ---------- settings ---------- */
+const DEF = {target:1798761600, label:"", facts:true, min:4, max:10, hold:20, sound:false, finale:true, flip:false, blind:false, drop:true, fw:true, hideCur:true};
+const KEY = "nye-countdown-v1";
+let S, stored = {};
+try { stored = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) {}
+S = {...DEF, ...stored};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+let preview = null;            // temporary target in ms
+const tgt = () => preview ?? S.target * 1000;
+const left = () => Math.ceil((tgt() - Date.now()) / 1000);
+
+/* ---------- formatting ---------- */
+const p2 = n => String(n).padStart(2, "0");
+function dur(sec) {
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return `${d}d ${h}h ${p2(m)}m`;
+  if (h) return `${h}:${p2(m)}:${p2(s)}`;
+  return `${m}:${p2(s)}`;
+}
+const yearOf = ms => new Date(ms + 14 * 3600e3).getUTCFullYear();
+
+/* ---------- schedule ---------- */
+let ev = [], deck = [];
+function nextGeneral() {
+  if (!GENERAL.length) return {h:"Facts are still loading.", x:""};
+  if (!deck.length) deck = GENERAL.map((g, i) => i).sort(() => Math.random() - .5);
+  const [h, x] = GENERAL[deck.pop()];
+  return {h, x};
+}
+function build(pin) {
+  ev = [];
+  const now = left();
+  if (!S.facts || now <= 60) { renderNext(); return; }
+  const mn = Math.max(1, +S.min) * 60, mx = Math.max(+S.max, +S.min) * 60;
+  const anchors = TIMED.filter(f => !f.force && f.t < now - 30).sort((a, b) => b.t - a.t);
+  let cur = now, ai = 0;
+  for (;;) {
+    while (ai < anchors.length && cur - anchors[ai].t < mn) ai++;
+    const A = anchors[ai], floor = A ? A.t : 60 + mn;
+    if (A && cur - A.t <= mx) { ev.push({t:A.t, f:A}); cur = A.t; ai++; continue; }
+    const hi = cur - mn, lo = Math.max(cur - mx, A ? A.t + mn : floor);
+    if (lo > hi) { if (A) { ev.push({t:A.t, f:A}); cur = A.t; ai++; continue; } break; }
+    cur = Math.round(lo + Math.random() * (hi - lo));
+    ev.push({t:cur});
+  }
+  for (const f of TIMED.filter(f => f.force && f.t < now)) ev.push({t:f.t, f});
+  if (pin) ev = ev.filter(e => Math.abs(e.t - pin.t) > 30).concat({t:pin.t, f:pin});
+  ev.sort((a, b) => b.t - a.t);
+  renderNext();
+}
+function renderNext() {
+  const now = left(), up = ev.filter(e => e.t < now).slice(0, 6);
+  $("next").innerHTML = up.map(e => `<li><span>${dur(e.t)}</span><span>${e.f ? e.f.h : "Random fact"}</span></li>`).join("");
+  $("nextIn").textContent = !S.facts ? "Facts are switched off." : up.length ? `Next fact in ${dur(now - up[0].t)} — at these times left:` : "No more facts before midnight.";
+}
+
+/* ---------- fact card ---------- */
+let hideT, barAnim;
+function chime() {
+  if (!S.sound || !ac) return;
+  const t = ac.currentTime;
+  [880, 1320, 1760].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t + i * .09);
+    g.gain.linearRampToValueAtTime(.12, t + i * .09 + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + 1.4);
+    o.connect(g).connect(ac.destination); o.start(t + i * .09); o.stop(t + i * .09 + 1.5);
+  });
+}
+function showFact(tag, h, x) {
+  $("ftag").textContent = tag; $("fh").textContent = h; $("fx").textContent = x || "";
+  const card = $("fact"); card.classList.add("on"); chime();
+  clearTimeout(hideT); barAnim?.cancel();
+  const ms = +S.hold * 1000;
+  $("fbar").style.display = ms ? "" : "none";
+  if (ms) {
+    barAnim = $("fbar").animate([{transform:"scaleX(1)"}, {transform:"scaleX(0)"}], {duration:ms, easing:"linear"});
+    hideT = setTimeout(hideFact, ms);
+  }
+}
+const hideFact = () => $("fact").classList.remove("on");
+function fire(e) {
+  if (e.f) showFact(`${dur(e.t)} to go`, e.f.h, e.f.x);
+  else { const g = nextGeneral(); showFact(`Fact · ${dur(e.t)} to go`, g.h, g.x); }
+}
+
+/* ---------- clock ---------- */
+// Final 10 seconds: each number gets its own display face, shuffled every run. [family, size scale]
+const FINALE = [["Bungee Shade",.78],["Monoton",.8],["Abril Fatface",1],["Pacifico",.82],["Press Start 2P",.5],["Shrikhand",.92],["Rye",.9],["UnifrakturMaguntia",1.05],["Major Mono Display",.85],["Bungee",.85]];
+let order = [], dropArmed = false;
+// Flip clock: two split-flap cards. Each changed digit flips its top half down to reveal the new one.
+function flipTo(b, n) {
+  let f = b.querySelector(".flip");
+  if (!f) {
+    b.classList.remove("tick", "hush"); b.style.fontFamily = ""; b.style.setProperty("--k", 1);
+    b.innerHTML = '<div class="flip"><div class="fc"></div><div class="fc"></div></div>';
+    f = b.querySelector(".flip");
+  }
+  const now = p2(n), was = p2(Math.min(99, n + 1));
+  f.querySelectorAll(".fc").forEach((c, i) => {
+    const ch = now[i], old = reduced() ? ch : (c.dataset.v ?? was[i]);
+    if (c.dataset.v === ch) return;
+    c.dataset.v = ch;
+    c.innerHTML = `<div class="h ft"><span>${ch}</span></div><div class="h fb"><span>${old}</span></div>` +
+      (old === ch ? "" : `<div class="h ft f1"><span>${old}</span></div><div class="h fb f2"><span>${ch}</span></div>`);
+  });
+  // last 3: the cards dim in steps toward darkness (or are gone by 2 with "hide last 2")
+  const lvl = n > 3 ? 1 : (S.blind ? [0, 0, 0] : [.12, .4, .7])[n - 1];
+  f.style.setProperty("--fo", lvl);
+}
+let lastSec = null, state = "";
+function setState(s) { if (s === state) return; state = s; if (s !== "finale" && s !== "drop") document.body.classList.remove("hush"); document.body.classList.toggle("finale", s === "finale"); document.body.classList.toggle("done", s === "done"); }
+function tick() {
+  const sec = left();
+  if (sec === lastSec) return;
+  const prev = lastSec; lastSec = sec;
+  if (sec <= 0) {
+    if (state !== "done" && state !== "drop") {
+      hideFact();
+      if (dropArmed) setState("drop");          // the year is already falling and lands right now
+      else { setState("done"); if (prev !== null && prev > 0 && S.fw) fireworks(); }
+    }
+    return;
+  }
+  // Start the 3D drop 1 s before midnight so it hits the floor exactly at 00:00:00
+  const ms = tgt() - Date.now();
+  if (!dropArmed && S.drop && !reduced() && prev !== null && ms > 1050 && ms < 2600) {
+    dropArmed = true; later(() => dropYear(() => setState("done")), ms - 1000);
+  }
+  if (S.finale && sec <= 10) {
+    setState("finale");
+    document.body.classList.toggle("hush", sec <= 3);
+    const b = $("big");
+    if (S.flip) flipTo(b, sec);
+    else {
+      if (sec === 10 || !order.length) order = FINALE.map((f, i) => i).sort(() => Math.random() - .5);
+      const [fam, k] = FINALE[order[(sec - 1) % FINALE.length]];
+      b.textContent = sec; b.style.fontFamily = `"${fam}", "Big Shoulders Display", sans-serif`; b.style.setProperty("--k", k);
+      // last 3: each shows dimmer than the one before, then fades to nothing; "hide last 2" blanks 2 and 1
+      b.classList.toggle("hush", sec <= 3);
+      b.style.setProperty("--o", (S.blind ? [0, 0, 1] : [.45, .7, 1])[sec - 1] ?? 1);
+      b.classList.remove("tick"); void b.offsetWidth; b.classList.add("tick");
+    }
+  } else setState("");
+  const d = Math.floor(sec / 86400);
+  $("d").textContent = d; $("h").textContent = p2(Math.floor(sec % 86400 / 3600));
+  $("m").textContent = p2(Math.floor(sec % 3600 / 60)); $("s").textContent = p2(sec % 60);
+  $("clock").classList.toggle("zeroday", d === 0);
+  if (prev !== null && S.facts) {
+    let hit = null;
+    for (const e of ev) if (e.t < prev && e.t >= sec) hit = e;
+    if (hit && prev - sec < 5) fire(hit);           // skip bursts after the tab wakes up
+  }
+  if (sec % 5 === 0 || prev === null) renderNext();
+}
+
+function applyTarget() {
+  const t = tgt(), y = yearOf(S.target * 1000);
+  $("ghost").textContent = S.label || y;
+  $("hnyy").textContent = `Welcome to ${S.label || y}`;
+  $("when").textContent = new Date(t).toLocaleString(undefined, {weekday:"short", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  cancelDrop(); $("big").innerHTML = ""; lastSec = null; state = "x"; setState(""); hideFact(); build(); tick();
+}
+
+/* ---------- settings form ---------- */
+const toLocalInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+function fillForm() {
+  $("dt").value = toLocalInput(S.target * 1000); $("ts").value = S.target; $("label").value = S.label;
+  $("facts").checked = S.facts; $("min").value = S.min; $("max").value = S.max; $("hold").value = S.hold;
+  $("sound").checked = S.sound; $("finale").checked = S.finale; $("flip").checked = S.flip; $("blind").checked = S.blind; $("fwOn").checked = S.fw; $("dropOn").checked = S.drop; $("hideCur").checked = S.hideCur;
+}
+function setTarget(sec) { if (!isFinite(sec)) return; S.target = Math.round(sec); save(); exitPreview(false); fillForm(); applyTarget(); }
+$("dt").addEventListener("change", e => { const ms = new Date(e.target.value).getTime(); if (ms) setTarget(ms / 1000); });
+$("ts").addEventListener("change", e => setTarget(+e.target.value));
+$("localMid").addEventListener("click", () => { const now = new Date(); setTarget(new Date(now.getFullYear() + 1, 0, 1).getTime() / 1000); });
+$("defTs").addEventListener("click", () => setTarget(DEF.target));
+$("label").addEventListener("input", e => { S.label = e.target.value.trim(); save(); $("ghost").textContent = S.label || yearOf(S.target * 1000); $("hnyy").textContent = `Welcome to ${S.label || yearOf(S.target * 1000)}`; });
+$("facts").addEventListener("change", e => { S.facts = e.target.checked; save(); if (!S.facts) hideFact(); build(); });
+for (const k of ["min", "max"]) $(k).addEventListener("change", e => {
+  S[k] = Math.min(120, Math.max(1, Math.round(+e.target.value) || DEF[k]));
+  if (S.max < S.min) { if (k === "min") S.max = S.min; else S.min = S.max; }
+  save(); fillForm(); build();
+});
+$("hold").addEventListener("change", e => { S.hold = +e.target.value; save(); });
+$("sound").addEventListener("change", e => { S.sound = e.target.checked; save(); if (S.sound) { audio(); chime(); } });
+$("finale").addEventListener("change", e => { S.finale = e.target.checked; save(); lastSec = null; tick(); });
+$("flip").addEventListener("change", e => { S.flip = e.target.checked; save(); $("big").innerHTML = ""; lastSec = null; tick(); });
+$("blind").addEventListener("change", e => { S.blind = e.target.checked; save(); });
+$("fwOn").addEventListener("change", e => { S.fw = e.target.checked; save(); });
+$("dropOn").addEventListener("change", e => { S.drop = e.target.checked; save(); });
+$("hideCur").addEventListener("change", e => { S.hideCur = e.target.checked; save(); });
+$("factNow").addEventListener("click", () => { const g = nextGeneral(); showFact("Fact", g.h, g.x); });
+$("reshuffle").addEventListener("click", build);
+$("fclose").addEventListener("click", hideFact);
+
+/* ---------- previews ---------- */
+function startPreview(ms, text, pin) { preview = Date.now() + ms; $("chipt").textContent = text; $("chip").classList.add("on"); closeSide(); applyTarget(); if (pin) build(pin); }
+function exitPreview(apply = true) { if (preview === null) return; preview = null; $("chip").classList.remove("on"); stopFw(); if (apply) applyTarget(); }
+$("pvEnd").addEventListener("click", () => startPreview(15500, "Preview: last 15 seconds"));
+// Jumps to a random upcoming moment in the real schedule (half the time a timed fact, half a random one)
+// and keeps the schedule, so the following facts arrive at their own random gaps.
+const pick = a => a[Math.floor(Math.random() * a.length)];
+$("pvFact").addEventListener("click", () => {
+  const now = left(), up = ev.filter(e => e.t < now && e.t > 60);
+  const timed = up.filter(e => e.f), rand = up.filter(e => !e.f);
+  const pool = timed.length && (Math.random() < .5 || !rand.length) ? timed : rand;
+  if (pool.length) {
+    const e = pick(pool), keep = ev.slice();
+    startPreview((e.t + 4) * 1000 + 500, `Preview: ${dur(e.t)} to go`);
+    ev = keep; renderNext(); return;
+  }
+  const f = pick(TIMED.filter(f => f.t > 60));
+  if (f) startPreview((f.t + 4) * 1000 + 500, `Preview: ${dur(f.t)} to go`, f);
+});
+$("chipx").addEventListener("click", () => exitPreview());
+$("fs").addEventListener("click", toggleFs);
+function toggleFs() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch(e) {} }
+
+/* ---------- sidebar & idle ---------- */
+let idleT, ac = null;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch(e) {} }
+const side = $("side");
+const openSide = () => { document.body.classList.add("side"); renderNext(); };
+const closeSide = () => { document.body.classList.remove("side"); if (side.contains(document.activeElement)) document.activeElement.blur(); };
+function wake() {
+  document.body.classList.remove("idle");
+  openSide();
+  clearTimeout(idleT);
+  idleT = setTimeout(() => {
+    if (side.matches(":hover") || side.contains(document.activeElement)) { wake(); return; }
+    closeSide(); if (S.hideCur) document.body.classList.add("idle");
+  }, 3000);
+}
+let lx = -1, ly = -1;
+addEventListener("mousemove", e => { if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) < 4) return; lx = e.clientX; ly = e.clientY; wake(); });
+addEventListener("pointerdown", () => { audio(); });
+$("gear").addEventListener("click", wake);
+$("sclose").addEventListener("click", () => { clearTimeout(idleT); closeSide(); });
+side.addEventListener("focusin", () => clearTimeout(idleT));
+side.addEventListener("focusout", () => setTimeout(() => { if (!side.contains(document.activeElement)) wake(); }, 0));
+addEventListener("keydown", e => {
+  audio();
+  if (e.target.matches("input,select")) return;
+  if (e.key === "s" || e.key === "S") document.body.classList.contains("side") ? closeSide() : wake();
+  else if (e.key === "f" || e.key === "F") toggleFs();
+  else if (e.key === "Escape") { closeSide(); hideFact(); }
+});
+
+/* ---------- fireworks ---------- */
+const cv = $("fw"), cx = cv.getContext("2d");
+let parts = [], fwUntil = 0, raf = 0;
+const COLS = ["#ffd43b", "#ffe680", "#f3f1ea", "#ffb800", "#fff3c4"];
+function burst() {
+  const x = cv.width * (.15 + Math.random() * .7), y = cv.height * (.12 + Math.random() * .4), c = COLS[Math.floor(Math.random() * COLS.length)];
+  const n = 70 + Math.random() * 50, sp = (2 + Math.random() * 3) * devicePixelRatio;
+  for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n, v = sp * (.6 + Math.random() * .5); parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:1, c}); }
+}
+function frame() {
+  cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.18)"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.globalCompositeOperation = "lighter";
+  if (Date.now() < fwUntil && Math.random() < .06) burst();
+  for (const q of parts) { q.x += q.vx; q.y += q.vy; q.vy += .035 * devicePixelRatio; q.vx *= .985; q.vy *= .985; q.life -= .011; cx.fillStyle = q.c; cx.globalAlpha = Math.max(0, q.life); cx.fillRect(q.x, q.y, 2.4 * devicePixelRatio, 2.4 * devicePixelRatio); }
+  cx.globalAlpha = 1;
+  parts = parts.filter(q => q.life > 0);
+  if (parts.length || Date.now() < fwUntil) raf = requestAnimationFrame(frame); else { cx.clearRect(0, 0, cv.width, cv.height); raf = 0; }
+}
+function fwStart() {
+  if (!raf) { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; raf = requestAnimationFrame(frame); }
+}
+function fireworks() {
+  if (reduced()) return;
+  fwStart(); fwUntil = Date.now() + 45000; burst(); burst();
+}
+// Dust kicked up where a digit lands (x, y in CSS pixels)
+function dust(x, y) {
+  fwStart();
+  const r = devicePixelRatio;
+  for (let i = 0; i < 60; i++) {
+    const a = Math.PI + Math.random() * Math.PI, v = (1.5 + Math.random() * 5) * r;
+    parts.push({x:x * r + (Math.random() - .5) * 120 * r, y:y * r, vx:Math.cos(a) * v * 1.6, vy:Math.sin(a) * v, life:.9, c:COLS[i % COLS.length]});
+  }
+}
+
+/* ---------- 3D year drop ---------- */
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let dropTimers = [];
+const later = (fn, ms) => dropTimers.push(setTimeout(fn, ms));
+const esc = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+function cancelDrop() {
+  dropTimers.forEach(clearTimeout); dropTimers = []; dropArmed = false;
+  document.body.classList.remove("dropping", "impact"); $("drop").innerHTML = "";
+}
+function dropYear(done) {
+  dropTimers.forEach(clearTimeout); dropTimers = [];
+  const word = [...String(S.label || yearOf(S.target * 1000))], D = $("drop");
+  const layers = ch => Array.from({length:16}, (_, k) => `<span class="ly" style="--k:${k}">${esc(ch)}</span>`).join("");
+  D.innerHTML = `<div id="dw">${word.map((ch, i) => `<span class="dg" style="--i:${i};--s:${i % 2 ? 1 : -1}">${layers(ch)}</span>`).join("")}</div>`;
+  document.body.classList.add("dropping");
+  const digits = [...D.querySelectorAll(".dg")];
+  later(() => {                                                // all digits land together, 1 s in = midnight
+    document.body.classList.add("impact");
+    D.classList.remove("shake"); void D.offsetWidth; D.classList.add("shake");
+    let y = 0;
+    for (const g of digits) { const r = g.getBoundingClientRect(); y = r.bottom; dust(r.left + r.width / 2, y); }
+    const ring = $("ring"); ring.style.left = innerWidth / 2 + "px"; ring.style.top = y + "px";
+    ring.classList.remove("go"); void ring.offsetWidth; ring.classList.add("go");
+    if (S.fw && !reduced()) fireworks();
+  }, 1000);
+  const settled = 2400;
+  later(() => $("dw")?.classList.add("out"), settled + 700);   // hold, then fly at the camera
+  later(() => {
+    const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+    cancelDrop(); done();
+  }, settled + 1400);
+}
+function stopFw() { fwUntil = 0; parts = []; }
+
+/* ---------- start ---------- */
+fillForm(); applyTarget();
+setInterval(tick, 100);
+addEventListener("load", () => { for (const [f] of FINALE) document.fonts.load(`40px "${f}"`, "0123456789").catch(() => {}); });
+fetch("facts.json").then(r => r.json()).then(d => {
+  TIMED = d.timed || []; GENERAL = (d.general || []).map(g => [g.h, g.x]); deck = [];
+  if (d.defaultTarget) { DEF.target = d.defaultTarget; if (stored.target == null) { S.target = DEF.target; fillForm(); } }
+  applyTarget();
+}).catch(() => { $("nextIn").textContent = "Couldn't load facts.json, so facts are unavailable."; });
+setTimeout(() => { if (!document.body.classList.contains("side") && S.hideCur) document.body.classList.add("idle"); }, 6000);
+}
+</script>
+</body>
+</html>
